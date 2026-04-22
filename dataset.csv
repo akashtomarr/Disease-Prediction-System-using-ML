@@ -1,0 +1,16 @@
+fever,cough,sore_throat,headache,fatigue,shortness_of_breath,chest_pain,nausea,diarrhea,body_ache,disease
+1,1,1,0,1,0,0,0,0,1,Influenza
+1,1,0,0,1,0,0,0,0,1,Influenza
+1,0,1,1,1,0,0,0,0,1,Influenza
+0,1,0,0,0,0,0,0,0,0,Common_Cold
+0,1,1,0,0,0,0,0,0,0,Common_Cold
+0,0,1,0,0,0,0,0,0,0,Common_Cold
+0,0,0,1,1,0,0,0,0,0,Migraine
+0,0,0,1,1,0,0,1,0,0,Migraine
+0,0,0,1,0,0,0,0,0,0,Migraine
+0,0,0,0,1,1,1,0,0,0,Heart_Disease
+0,0,0,0,1,1,1,0,0,1,Heart_Disease
+0,0,0,0,0,1,1,0,0,0,Heart_Disease
+0,0,0,0,1,0,0,1,1,0,Gastroenteritis
+0,0,0,0,1,0,0,1,1,0,Gastroenteritis
+0,0,0,0,0,0,0,1,1,0,Gastroenteritis

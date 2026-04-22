@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>SmartMed - Disease Risk Prediction</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        background: linear-gradient(135deg, #0f172a, #020617);
+        color: #e5e7eb;
+      }
+      .navbar {
+        padding: 1rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(15, 23, 42, 0.9);
+        border-bottom: 1px solid rgba(148, 163, 184, 0.3);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+      .navbar-title {
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        color: #38bdf8;
+      }
+      .navbar-badge {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        color: #e5e7eb;
+      }
+      .container {
+        max-width: 1100px;
+        margin: 2rem auto 3rem;
+        padding: 0 1rem;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        gap: 2rem;
+        align-items: center;
+      }
+      @media (max-width: 900px) {
+        .hero {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .hero-text h1 {
+        font-size: clamp(2rem, 3vw, 2.6rem);
+        margin: 0 0 0.75rem;
+        color: #f9fafb;
+      }
+      .hero-text p {
+        margin: 0.25rem 0;
+        color: #9ca3af;
+        font-size: 0.95rem;
+      }
+      .hero-chip-row {
+        margin-top: 0.75rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .chip {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.6rem;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(56, 189, 248, 0.2);
+        color: #bae6fd;
+      }
+      .panel {
+        margin-top: 2rem;
+        background: radial-gradient(circle at top left, #1e293b, #020617);
+        border-radius: 1.25rem;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.9);
+        padding: 1.5rem;
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.9fr);
+        gap: 1.5rem;
+      }
+      @media (max-width: 900px) {
+        .panel {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .panel-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.75rem;
+      }
+      .panel-heading h2 {
+        font-size: 1.1rem;
+        margin: 0;
+        color: #e5e7eb;
+      }
+      .pill {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.6rem;
+        border-radius: 999px;
+        border: 1px solid rgba(52, 211, 153, 0.6);
+        color: #bbf7d0;
+      }
+      form {
+        max-height: 420px;
+        overflow: auto;
+        padding-right: 0.25rem;
+      }
+      .symptom-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+        gap: 0.35rem 1rem;
+      }
+      .symptom-item {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.75rem;
+        color: #cbd5f5;
+        padding: 0.25rem 0.4rem;
+        border-radius: 0.5rem;
+      }
+      .symptom-item:hover {
+        background: rgba(15, 23, 42, 0.8);
+      }
+      .symptom-item input {
+        accent-color: #38bdf8;
+      }
+      .submit-row {
+        margin-top: 0.75rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+      .btn-primary {
+        background: linear-gradient(to right, #0ea5e9, #22c55e);
+        border: none;
+        color: white;
+        font-size: 0.85rem;
+        font-weight: 600;
+        padding: 0.55rem 1.3rem;
+        border-radius: 999px;
+        cursor: pointer;
+        box-shadow: 0 12px 30px rgba(22, 163, 74, 0.4);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .btn-primary span {
+        font-size: 1rem;
+      }
+      .btn-primary:hover {
+        filter: brightness(1.08);
+      }
+      .hint-text {
+        font-size: 0.75rem;
+        color: #9ca3af;
+      }
+      .results-card {
+        border-radius: 1rem;
+        border: 1px solid rgba(148, 163, 184, 0.3);
+        background: rgba(15, 23, 42, 0.85);
+        padding: 1rem 1.1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+      .badge-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .badge {
+        font-size: 0.7rem;
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        color: #e5e7eb;
+      }
+      .prediction-value {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #facc15;
+      }
+      .prob-bar {
+        width: 100%;
+        height: 8px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        overflow: hidden;
+      }
+      .prob-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(to right, #22c55e, #eab308);
+        width: 0;
+        transition: width 0.6s ease;
+      }
+      .prob-label {
+        font-size: 0.75rem;
+        color: #9ca3af;
+        display: flex;
+        justify-content: space-between;
+        margin-top: 0.25rem;
+      }
+      .error-message {
+        color: #ef4444;
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        border-radius: 0.5rem;
+        padding: 0.75rem;
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+      }
+      .selected-list {
+        font-size: 0.8rem;
+        color: #cbd5f5;
+      }
+      .selected-list span {
+        display: inline-block;
+        padding: 0.15rem 0.55rem;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.5);
+        margin: 0.12rem 0.12rem 0 0;
+        font-size: 0.75rem;
+      }
+      .note {
+        font-size: 0.7rem;
+        color: #9ca3af;
+        border-top: 1px dashed rgba(148, 163, 184, 0.4);
+        padding-top: 0.5rem;
+      }
+      .footer {
+        text-align: center;
+        font-size: 0.7rem;
+        color: #6b7280;
+        padding-bottom: 1rem;
+      }
+      .login-section {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #0f172a, #020617);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        overflow-y: auto;
+      }
+      .login-section::before {
+        content: '';
+        position: absolute;
+        top: 20%;
+        left: 15%;
+        width: 80px;
+        height: 80px;
+        background: rgba(56, 189, 248, 0.1);
+        border-radius: 50%;
+        animation: float 6s ease-in-out infinite;
+      }
+      .login-section::after {
+        content: '';
+        position: absolute;
+        bottom: 20%;
+        right: 15%;
+        width: 60px;
+        height: 60px;
+        background: rgba(99, 102, 241, 0.1);
+        border-radius: 50%;
+        animation: float 8s ease-in-out infinite reverse;
+      }
+      @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-20px); }
+      }
+      .login-container {
+        background: radial-gradient(circle at top left, #1e293b, #020617);
+        border-radius: 1.25rem;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.9);
+        padding: 2rem;
+        max-width: 400px;
+        width: 100%;
+        text-align: center;
+      }
+      .login-container h1 {
+        color: #f9fafb;
+        margin-bottom: 1rem;
+      }
+      .login-container input {
+        width: 100%;
+        padding: 0.75rem;
+        margin: 0.5rem 0;
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        border-radius: 0.5rem;
+        background: rgba(15, 23, 42, 0.9);
+        color: #e5e7eb;
+      }
+      .login-container button {
+        width: 100%;
+        padding: 0.75rem;
+        background: #38bdf8;
+        color: #0f172a;
+        border: none;
+        border-radius: 0.5rem;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .login-description {
+        color: #9ca3af;
+        font-size: 0.9rem;
+        margin-bottom: 1.5rem;
+        line-height: 1.5;
+      }
+      .login-features {
+        display: flex;
+        justify-content: space-around;
+        margin-bottom: 1.5rem;
+      }
+      .feature-item {
+        font-size: 0.8rem;
+        color: #bae6fd;
+        background: rgba(56, 189, 248, 0.1);
+        padding: 0.5rem;
+        border-radius: 0.5rem;
+        border: 1px solid rgba(56, 189, 248, 0.2);
+      }
+      .login-buttons {
+        display: flex;
+        justify-content: space-between;
+        margin: 1rem 0;
+      }
+      .secondary-btn {
+        background: none;
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        color: #9ca3af;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        cursor: pointer;
+        font-size: 0.8rem;
+      }
+      .secondary-btn:hover {
+        background: rgba(148, 163, 184, 0.1);
+      }
+      .about-section {
+        text-align: left;
+        margin-top: 1.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(148, 163, 184, 0.3);
+      }
+      .about-section h3 {
+        color: #f9fafb;
+        font-size: 1rem;
+        margin-bottom: 0.5rem;
+      }
+      .about-section ul {
+        list-style: none;
+        padding: 0;
+      }
+      .about-section li {
+        color: #9ca3af;
+        font-size: 0.8rem;
+        margin-bottom: 0.5rem;
+        line-height: 1.4;
+      }
+      .prediction-card {
+        background: radial-gradient(circle at top left, #1e293b, #020617);
+        border-radius: 1.25rem;
+        border: 1px solid rgba(56, 189, 248, 0.2);
+        padding: 1.5rem;
+        margin-top: 1rem;
+        animation: fadeIn 0.5s ease-in;
+      }
+      .prediction-header h3 {
+        color: #f9fafb;
+        margin: 0 0 1rem 0;
+        font-size: 1.2rem;
+      }
+      .prediction-content {
+        color: #e5e7eb;
+      }
+      .selected-symptoms {
+        margin-top: 1rem;
+      }
+      .selected-symptoms h4 {
+        color: #9ca3af;
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+      }
+      .symptom-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .symptom-tag {
+        background: rgba(56, 189, 248, 0.1);
+        color: #bae6fd;
+        padding: 0.25rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        border: 1px solid rgba(56, 189, 248, 0.2);
+      }
+      .confetti {
+        position: fixed;
+        width: 10px;
+        height: 10px;
+        top: -10px;
+        z-index: 1001;
+        animation: fall 3s linear infinite;
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes fall {
+        to {
+          transform: translateY(100vh) rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="login-section" class="login-section">
+      <div class="login-container">
+        <h1>Welcome to SmartMed</h1>
+        <p class="login-description">
+          SmartMed is an AI-powered disease risk prediction system that analyzes your symptoms to provide personalized health insights using advanced machine learning algorithms. Get started by logging in below.
+        </p>
+        <div class="login-features">
+          <div class="feature-item">🔍 Symptom Analysis</div>
+          <div class="feature-item">🤖 ML Predictions</div>
+          <div class="feature-item">📊 Risk Assessment</div>
+        </div>
+        <form id="login-form">
+          <input type="text" placeholder="Username" value="admin" required>
+          <input type="password" placeholder="Password" value="password" required>
+          <button type="submit">Login</button>
+        </form>
+        <div class="login-buttons">
+          <button class="secondary-btn">Forgot Password?</button>
+          <button class="secondary-btn">Contact Us</button>
+        </div>
+        <div class="about-section">
+          <h3>About SmartMed</h3>
+          <ul>
+            <li>🔬 Uses Random Forest algorithm for accurate disease risk predictions</li>
+            <li>📊 Trained on comprehensive medical datasets for reliable results</li>
+            <li>📈 Provides risk percentages for better health understanding</li>
+            <li>🎓 Academic project demonstrating ML applications in healthcare</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <header class="navbar">
+      <div class="navbar-title">SmartMed · Disease Risk Prediction</div>
+    </header>
+
+    <div class="container">
+      <section class="hero">
+        <div class="hero-text">
+          <h1>Symptom-driven disease risk prediction using Random Forests</h1>
+          <p>
+            This web interface implements the core idea of the
+            <strong>SmartMed</strong> research paper: using supervised machine
+            learning on symptom data to support early disease prediction.
+          </p>
+          <p>
+            Select a set of symptoms on the right and the model will estimate
+            the most likely disease class, along with a confidence score.
+          </p>
+          <div class="hero-chip-row">
+            <div class="chip">Random Forest Classifier</div>
+            <div class="chip">Supervised Learning</div>
+            <div class="chip">Symptom-based Features</div>
+            <div class="chip">Academic Prototype</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div>
+          <div class="panel-heading">
+            <h2>1 · Select observed symptoms</h2>
+            <span class="pill">Input Layer · Feature Vector</span>
+          </div>
+          <form method="POST">
+            <div class="symptom-grid">
+              {% for s in symptoms %}
+              <label class="symptom-item">
+                <input
+                  type="checkbox"
+                  name="symptoms"
+                  value="{{ s }}"
+                  {% if s in selected_symptoms %}checked{% endif %}
+                />
+                <span>{{ s.replace('_', ' ') }}</span>
+              </label>
+              {% endfor %}
+            </div>
+            <div class="submit-row">
+              <button class="btn-primary predict-btn" type="button" onclick="runPrediction()">
+                <span>⏵</span> Run Prediction
+              </button>
+              <div class="hint-text">
+                The model converts your selected symptoms into a binary feature
+                vector and feeds it to a trained Random Forest classifier.
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div>
+          <div class="panel-heading">
+            <h2>2 · Model output</h2>
+            <span class="pill">Output Layer · Decision Support</span>
+          </div>
+          <div class="results-card">
+            <div class="badge-row">
+              <span class="badge">Prediction</span>
+              <span class="badge">Random Forest (SmartMed)</span>
+            </div>
+
+            {% if error %}
+            <div class="error-message">{{ error }}</div>
+            {% endif %}
+
+            <div id="prediction-result">
+              <p style="font-size: 0.85rem; color: #9ca3af; margin: 0.2rem 0">
+                No prediction yet. Select symptoms on the left panel and click <strong>Run Prediction</strong>.
+              </p>
+            </div>
+
+            <div class="note">
+              This system is a research prototype for
+              <strong>early risk prediction</strong> and academic demonstration.
+              It does <strong>not</strong> replace professional medical
+              diagnosis. For any health concerns, please consult a qualified
+              clinician.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <p class="footer">
+        SmartMed: Disease Risk Prediction Using Machine Learning · Designed for
+        classroom and IEEE-style conference demonstration.
+      </p>
+    </div>
+    <script>
+      document.getElementById('login-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        document.getElementById('login-section').style.display = 'none';
+      });
+
+      // Load features on page load
+      document.addEventListener('DOMContentLoaded', function() {
+        loadFeatures();
+        
+        // Prevent form submission
+        const form = document.querySelector('form[method="POST"]');
+        if (form) {
+          form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            runPrediction();
+          });
+        }
+      });
+
+      function loadFeatures() {
+        fetch('/api/features')
+          .then(response => response.json())
+          .then(data => {
+            if (data.error) {
+              console.error('Error loading features:', data.error);
+              return;
+            }
+            // Features are already loaded in the template
+            console.log('Features loaded:', data.count);
+          })
+          .catch(error => console.error('Error:', error));
+      }
+
+      function runPrediction() {
+        console.log("Run prediction called");
+        const checkboxes = document.querySelectorAll('input[name="symptoms"]:checked');
+        const selectedSymptoms = Array.from(checkboxes).map(cb => cb.value);
+        console.log("Selected symptoms:", selectedSymptoms);
+
+        if (selectedSymptoms.length === 0) {
+          showError('Please select at least one symptom.');
+          return;
+        }
+
+        // Show loading state
+        const predictBtn = document.querySelector('.predict-btn');
+        const originalText = predictBtn.textContent;
+        predictBtn.textContent = '🔄 Analyzing...';
+        predictBtn.disabled = true;
+
+        // Clear previous results
+        document.getElementById('prediction-result').innerHTML = '';
+        document.querySelector('.error-message')?.remove();
+
+        fetch('/api/predict', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ symptoms: selectedSymptoms })
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.error) {
+            showError(data.error);
+            return;
+          }
+
+          displayResult(data, selectedSymptoms);
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          showError('Failed to get prediction. Please try again.');
+        })
+        .finally(() => {
+          // Reset button
+          predictBtn.textContent = originalText;
+          predictBtn.disabled = false;
+        });
+      }
+
+      function displayResult(data, selectedSymptoms) {
+        const resultDiv = document.getElementById('prediction-result');
+
+        let html = `
+          <div class="prediction-card">
+            <div class="prediction-header">
+              <h3>🎯 Prediction Result</h3>
+            </div>
+            <div class="prediction-content">
+              <div class="prediction-value">${data.prediction}</div>
+        `;
+
+        if (data.confidence !== null) {
+          html += `
+              <div class="prob-bar">
+                <div class="prob-fill" style="width: ${data.confidence}%"></div>
+              </div>
+              <div class="prob-label">
+                <span>Model confidence: ${data.confidence}%</span>
+              </div>
+          `;
+        }
+
+        html += `
+              <div class="selected-symptoms">
+                <h4>Selected Symptoms:</h4>
+                <div class="symptom-tags">
+                  ${selectedSymptoms.map(s => `<span class="symptom-tag">${s}</span>`).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        resultDiv.innerHTML = html;
+
+        // Scroll to result
+        resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        // Add celebration effect
+        confettiEffect();
+      }
+
+      function showError(message) {
+        // Remove existing error
+        document.querySelector('.error-message')?.remove();
+
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'error-message';
+        errorDiv.innerHTML = `⚠️ ${message}`;
+
+        const container = document.querySelector('.container');
+        const hero = document.querySelector('.hero');
+        container.insertBefore(errorDiv, hero.nextSibling);
+      }
+
+      function confettiEffect() {
+        // Simple confetti effect
+        for (let i = 0; i < 50; i++) {
+          createConfetti();
+        }
+      }
+
+      function createConfetti() {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.animationDelay = Math.random() * 3 + 's';
+        confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+        document.body.appendChild(confetti);
+
+        setTimeout(() => {
+          confetti.remove();
+        }, 3000);
+      }
+    </script>
+  </body>
+</html>
+
